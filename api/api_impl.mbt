@@ -275,7 +275,7 @@ pub fn LuaAPI::to_number(self : LuaAPI, index : Int) -> Double raise APIError {
     _ =>
       raise APIError::TypeMismatch(
         expected="number",
-        actual=value.type_of().to_string(),
+        actual=Show::to_string(value.type_of()),
       )
   }
 }

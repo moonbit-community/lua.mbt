@@ -18,7 +18,7 @@ test "tostring function" {
 test "tonumber function" {
   let val = try! tonumber(@value.TValue::integer(42L))
   assert_true(val.is_number())
-  let result = try? tonumber(@value.TValue::boolean(true))
+  let result = try Ok(tonumber(@value.TValue::boolean(true))) catch { e => Err(e) }
   guard result is Err(StdlibError::TypeMismatch(_)) else {
     fail("Expected TypeMismatch error")
   }
@@ -28,10 +28,10 @@ test "tonumber function" {
 test "assert function" {
   let val = try! assert_(@value.TValue::boolean(true))
   assert_true(val.to_boolean())
-  let result = try? assert_(
+  let result = try Ok(assert_(
     @value.TValue::boolean(false),
     message="Test assertion",
-  )
+  )) catch { e => Err(e) }
   guard result is Err(StdlibError::InvalidArgument(_)) else {
     fail("Expected InvalidArgument error for false assertion")
   }
@@ -40,23 +40,23 @@ test "assert function" {
 ///|
 test "math.abs function" {
   let val = try! math_abs(@value.TValue::integer(-42L))
-  debug_inspect(try? val.to_integer(), content="Ok(42)")
+  debug_inspect(val.to_integer(), content="42")
   let val2 = try! math_abs(@value.TValue::number(-3.14))
-  debug_inspect(try? val2.to_number(), content="Ok(3.14)")
+  debug_inspect(val2.to_number(), content="3.14")
 }
 
 ///|
 test "math.floor and ceil functions" {
   let floor_val = try! math_floor(@value.TValue::number(3.7))
-  debug_inspect(try? floor_val.to_number(), content="Ok(3)")
+  debug_inspect(floor_val.to_number(), content="3")
   let ceil_val = try! math_ceil(@value.TValue::number(3.2))
-  debug_inspect(try? ceil_val.to_number(), content="Ok(4)")
+  debug_inspect(ceil_val.to_number(), content="4")
 }
 
 ///|
 test "math.sqrt function" {
   let val = try! math_sqrt(@value.TValue::integer(16L))
-  debug_inspect(try? val.to_number(), content="Ok(4)")
+  debug_inspect(val.to_number(), content="4")
 }
 
 ///|

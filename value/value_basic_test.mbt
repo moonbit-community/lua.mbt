@@ -25,7 +25,7 @@ test "create integer values" {
   assert_true(val.is_number())
   assert_true(val.is_integer())
   json_inspect(val.type_of(), content="Number")
-  let result = try? val.to_integer()
+  let result = try Ok(val.to_integer()) catch { e => Err(e) }
   debug_inspect(result, content="Ok(42)")
 }
 
@@ -35,7 +35,7 @@ test "create float values" {
   assert_true(val.is_number())
   assert_false(val.is_integer())
   json_inspect(val.type_of(), content="Number")
-  let result = try? val.to_number()
+  let result = try Ok(val.to_number()) catch { e => Err(e) }
   debug_inspect(result, content="Ok(3.14)")
 }
 
@@ -57,7 +57,7 @@ test "value equality" {
 ///|
 test "type mismatch errors" {
   let val = TValue::boolean(true)
-  let result = try? val.to_integer()
+  let result = try Ok(val.to_integer()) catch { e => Err(e) }
   guard result is Err(ValueError::TypeMismatch(_)) else {
     fail("Expected TypeMismatch error")
   }
@@ -67,8 +67,8 @@ test "type mismatch errors" {
 test "comparison operations" {
   let num1 = TValue::integer(5L)
   let num2 = TValue::integer(10L)
-  let lt_result = try? num1.less_than(num2)
+  let lt_result = try Ok(num1.less_than(num2)) catch { e => Err(e) }
   debug_inspect(lt_result, content="Ok(true)")
-  let le_result = try? num1.less_equal(num2)
+  let le_result = try Ok(num1.less_equal(num2)) catch { e => Err(e) }
   debug_inspect(le_result, content="Ok(true)")
 }

@@ -1,7 +1,8 @@
 import {
   "TheWaWaR/clap",
   "moonbitlang/x/sys",
-  "mizchi/js/node/fs",
+  "moonbitlang/x/fs",
+  "moonbitlang/core/debug",
   "lua/api",
 }
 

@@ -25,11 +25,11 @@ test "stack indexing" {
 
   // Positive indices (1-based from bottom)
   let val1 = try! state.get(1)
-  debug_inspect(try? val1.to_integer(), content="Ok(1)")
+  debug_inspect(val1.to_integer(), content="1")
 
   // Negative indices (from top)
   let val_top = try! state.get(-1)
-  debug_inspect(try? val_top.to_integer(), content="Ok(3)")
+  debug_inspect(val_top.to_integer(), content="3")
 }
 
 ///|
@@ -38,13 +38,13 @@ test "global variables" {
   state.set_global("x", @value.TValue::integer(100L))
   assert_true(state.has_global("x"))
   let val = state.get_global("x")
-  debug_inspect(try? val.to_integer(), content="Ok(100)")
+  debug_inspect(val.to_integer(), content="100")
 }
 
 ///|
 test "stack overflow error" {
   let state = LuaState::new()
-  let result = try? state.get(100)
+  let result = try Ok(state.get(100)) catch { e => Err(e) }
   guard result is Err(StateError::InvalidStackIndex(_)) else {
     fail("Expected InvalidStackIndex error")
   }

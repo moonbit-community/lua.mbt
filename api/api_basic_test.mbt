@@ -14,7 +14,7 @@ test "push and get numbers" {
   api.push_nil()
   inspect(api.get_top(), content="3")
   assert_true(api.to_boolean(-2))
-  debug_inspect(try? api.to_number(1), content="Ok(3.14)")
+  debug_inspect(api.to_number(1), content="3.14")
 }
 
 ///|
@@ -23,7 +23,7 @@ test "set and get globals" {
   api.push_number(42.0)
   api.set_global("x")
   api.get_global("x")
-  debug_inspect(try? api.to_number(-1), content="Ok(42)")
+  debug_inspect(api.to_number(-1), content="42")
 }
 
 ///|
@@ -37,7 +37,7 @@ test "load and execute simple local declaration" {
 ///|
 test "syntax error handling" {
   let api = LuaAPI::new()
-  let result = try? api.load_string("invalid lua @#$ code")
+  let result = try Ok(api.load_string("invalid lua @#$ code")) catch { e => Err(e) }
   guard result is Err(APIError::SyntaxError(_)) else {
     fail("Expected SyntaxError")
   }
