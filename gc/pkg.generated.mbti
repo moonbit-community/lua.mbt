@@ -3,51 +3,56 @@ package "lua/gc"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) suberror GCError {
   OutOfMemory
   InvalidObject
-} derive(Eq, ToJson, @debug.Debug)
+}
 
 // Types and methods
+#derive(@debug.Debug)
 pub struct GC {
-  objects : Map[Int, GCObject]
-  mut next_id : Int
-  mut total_bytes : Int
-  mut gc_threshold : Int
-  mut num_collections : Int
-  mut pause : Int
-  mut step_mul : Int
-} derive(@debug.Debug)
-pub fn GC::allocate(Self, Int) -> Int raise GCError
-pub fn GC::collect(Self) -> Int
-pub fn GC::full_collect(Self) -> Int
-pub fn GC::mark(Self, Int) -> Unit
+  objects : Map[Int32, GCObject]
+  mut next_id : Int32
+  mut total_bytes : Int32
+  mut gc_threshold : Int32
+  mut num_collections : Int32
+  mut pause : Int32
+  mut step_mul : Int32
+}
+pub fn GC::allocate(Self, Int32) -> Int32 raise GCError
+pub fn GC::collect(Self) -> Int32
+pub fn GC::full_collect(Self) -> Int32
+pub fn GC::mark(Self, Int32) -> Unit
 pub fn GC::new() -> Self
-pub fn GC::set_pause(Self, Int) -> Unit
-pub fn GC::set_step_mul(Self, Int) -> Unit
+pub fn GC::set_pause(Self, Int32) -> Unit
+pub fn GC::set_step_mul(Self, Int32) -> Unit
 pub fn GC::stats(Self) -> GCStats
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum GCColor {
   White
   Gray
   Black
-} derive(Eq, ToJson, @debug.Debug)
+}
 
-type GCObject derive(@debug.Debug)
+#derive(@debug.Debug)
+type GCObject
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct GCStats {
-  total_bytes : Int
-  gc_threshold : Int
-  num_objects : Int
-  num_collections : Int
-} derive(Eq, ToJson, @debug.Debug)
+  total_bytes : Int32
+  gc_threshold : Int32
+  num_objects : Int32
+  num_collections : Int32
+}
 
 // Type aliases
 
 // Traits
-

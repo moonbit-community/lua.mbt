@@ -216,7 +216,7 @@ pub fn LuaAPI::compile_string(
 
 ///|
 /// Execute loaded code (protected call)
-pub fn LuaAPI::pcall(self : LuaAPI, nargs : Int, nresults : Int) -> Status {
+pub fn LuaAPI::pcall(self : LuaAPI, nargs : Int32, nresults : Int32) -> Status {
   // For now, this is a simplified implementation
   // In a full implementation, this would execute a function on the stack
   ignore(self)
@@ -265,7 +265,7 @@ pub fn LuaAPI::push_boolean(self : LuaAPI, b : Bool) -> Unit {
 
 ///|
 /// Get number from stack at index
-pub fn LuaAPI::to_number(self : LuaAPI, index : Int) -> Double raise APIError {
+pub fn LuaAPI::to_number(self : LuaAPI, index : Int32) -> Double raise APIError {
   let value = self.state.get(index) catch {
     @state.StateError::InvalidStackIndex(index~) =>
       raise APIError::InvalidIndex(index~)
@@ -275,14 +275,14 @@ pub fn LuaAPI::to_number(self : LuaAPI, index : Int) -> Double raise APIError {
     _ =>
       raise APIError::TypeMismatch(
         expected="number",
-        actual=value.type_of().to_string(),
+        actual=Show::to_string(value.type_of()),
       )
   }
 }
 
 ///|
 /// Get string from stack at index
-pub fn LuaAPI::to_string(self : LuaAPI, index : Int) -> String raise APIError {
+pub fn LuaAPI::to_string(self : LuaAPI, index : Int32) -> String raise APIError {
   let value = self.state.get(index) catch {
     @state.StateError::InvalidStackIndex(index~) =>
       raise APIError::InvalidIndex(index~)
@@ -293,20 +293,20 @@ pub fn LuaAPI::to_string(self : LuaAPI, index : Int) -> String raise APIError {
 
 ///|
 /// Get boolean from stack at index
-pub fn LuaAPI::to_boolean(self : LuaAPI, index : Int) -> Bool {
+pub fn LuaAPI::to_boolean(self : LuaAPI, index : Int32) -> Bool {
   let value = self.state.get(index) catch { _ => @value.TValue::nil() }
   value.to_boolean()
 }
 
 ///|
 /// Get top of stack (number of elements)
-pub fn LuaAPI::get_top(self : LuaAPI) -> Int {
+pub fn LuaAPI::get_top(self : LuaAPI) -> Int32 {
   self.state.stack_size()
 }
 
 ///|
 /// Set top of stack (resize stack)
-pub fn LuaAPI::set_top(self : LuaAPI, index : Int) -> Unit {
+pub fn LuaAPI::set_top(self : LuaAPI, index : Int32) -> Unit {
   let current = self.state.stack_size()
   if index > current {
     // Extend stack with nil values

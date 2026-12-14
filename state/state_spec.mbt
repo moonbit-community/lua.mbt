@@ -4,18 +4,19 @@
 
 ///|
 /// State errors
+#derive(Eq, Debug, ToJson)
 pub(all) suberror StateError {
   StackOverflow
   StackUnderflow
-  InvalidStackIndex(index~ : Int)
+  InvalidStackIndex(index~ : Int32)
   GlobalNotFound(name~ : String)
   CallStackUnderflow
   NoActiveFrame
   RuntimeError(message~ : String) // For dynamic compilation errors
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
-pub impl Show for StateError with output(self, logger) {
+pub impl Show for StateError with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
 
@@ -50,7 +51,7 @@ pub fn LuaState::pop(self : LuaState) -> @value.TValue raise StateError {
 #declaration_only
 pub fn LuaState::get(
   self : LuaState,
-  index : Int,
+  index : Int32,
 ) -> @value.TValue raise StateError {
   ...
 }
@@ -60,7 +61,7 @@ pub fn LuaState::get(
 #declaration_only
 pub fn LuaState::set(
   self : LuaState,
-  index : Int,
+  index : Int32,
   value : @value.TValue,
 ) -> Unit raise StateError {
   ...
@@ -69,7 +70,7 @@ pub fn LuaState::set(
 ///|
 /// Get stack size
 #declaration_only
-pub fn LuaState::stack_size(self : LuaState) -> Int {
+pub fn LuaState::stack_size(self : LuaState) -> Int32 {
   ...
 }
 

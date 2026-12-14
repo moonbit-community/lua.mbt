@@ -4,6 +4,7 @@
 
 ///|
 /// API Status codes
+#derive(Eq, Debug, ToJson)
 pub(all) enum Status {
   OK
   Yield
@@ -11,24 +12,25 @@ pub(all) enum Status {
   ErrSyntax
   ErrMem
   ErrErr
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
-pub impl Show for Status with output(self, logger) {
+pub impl Show for Status with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
 
 ///|
 /// C API errors
+#derive(Eq, Debug, ToJson)
 pub(all) suberror APIError {
-  InvalidIndex(index~ : Int)
+  InvalidIndex(index~ : Int32)
   TypeMismatch(expected~ : String, actual~ : String)
   SyntaxError(message~ : String)
   RuntimeError(message~ : String)
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
-pub impl Show for APIError with output(self, logger) {
+pub impl Show for APIError with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
 
@@ -57,7 +59,7 @@ pub fn LuaAPI::load_string(
 ///|
 /// Execute loaded code
 #declaration_only
-pub fn LuaAPI::pcall(self : LuaAPI, nargs : Int, nresults : Int) -> Status {
+pub fn LuaAPI::pcall(self : LuaAPI, nargs : Int32, nresults : Int32) -> Status {
   ...
 }
 
@@ -106,34 +108,34 @@ pub fn LuaAPI::push_boolean(self : LuaAPI, b : Bool) -> Unit {
 ///|
 /// Get number from stack
 #declaration_only
-pub fn LuaAPI::to_number(self : LuaAPI, index : Int) -> Double raise APIError {
+pub fn LuaAPI::to_number(self : LuaAPI, index : Int32) -> Double raise APIError {
   ...
 }
 
 ///|
 /// Get string from stack
 #declaration_only
-pub fn LuaAPI::to_string(self : LuaAPI, index : Int) -> String raise APIError {
+pub fn LuaAPI::to_string(self : LuaAPI, index : Int32) -> String raise APIError {
   ...
 }
 
 ///|
 /// Get boolean from stack
 #declaration_only
-pub fn LuaAPI::to_boolean(self : LuaAPI, index : Int) -> Bool {
+pub fn LuaAPI::to_boolean(self : LuaAPI, index : Int32) -> Bool {
   ...
 }
 
 ///|
 /// Get top of stack (number of elements)
 #declaration_only
-pub fn LuaAPI::get_top(self : LuaAPI) -> Int {
+pub fn LuaAPI::get_top(self : LuaAPI) -> Int32 {
   ...
 }
 
 ///|
 /// Set top of stack (resize stack)
 #declaration_only
-pub fn LuaAPI::set_top(self : LuaAPI, index : Int) -> Unit {
+pub fn LuaAPI::set_top(self : LuaAPI, index : Int32) -> Unit {
   ...
 }

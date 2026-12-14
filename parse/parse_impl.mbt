@@ -4,7 +4,7 @@
 
 ///|
 /// Parse a hexadecimal string to an integer
-fn parse_hex(hex_str : String) -> Int? {
+fn parse_hex(hex_str : String) -> Int32? {
   let mut result = 0
   for i = 0; i < hex_str.length(); i = i + 1 {
     let c = hex_str[i]
@@ -173,9 +173,10 @@ fn parse_hex_float(hex_str : String) -> Double? {
 
 ///|
 /// Parser state
+#derive(Debug)
 pub struct Parser {
   lexer : @lex.Lexer
-} derive(Debug)
+}
 
 ///|
 /// Create a new parser from lexer

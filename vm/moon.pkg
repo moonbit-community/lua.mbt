@@ -6,7 +6,7 @@ import {
   "lua/proto",
   "moonbitlang/core/debug",
   "moonbitlang/core/math",
-  "mizchi/js/node/fs",
+  "moonbitlang/x/fs",
 }
 
 supported_targets = "js"

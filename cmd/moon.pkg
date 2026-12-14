@@ -1,12 +1,11 @@
+pkgtype(kind: "executable")
+
 import {
   "TheWaWaR/clap",
-  "moonbitlang/x/sys",
-  "mizchi/js/node/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+  "moonbitlang/core/debug",
   "lua/api",
 }
 
 supported_targets = "js"
-
-options(
-  is_main: true,
-)

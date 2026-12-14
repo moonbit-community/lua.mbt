@@ -7,43 +7,46 @@ import {
   "lua/proto",
   "lua/value",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
 pub fn compile(@parse.Stmt) -> @proto.Proto[@value.TValue] raise CompileError
 
 // Errors
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) suberror CompileError {
-  TooManyLocals(line~ : Int)
-  TooManyConstants(line~ : Int)
-  InvalidJumpTarget(line~ : Int)
-  UndefinedVariable(name~ : String, line~ : Int)
-  BreakOutsideLoop(line~ : Int)
-  InvalidSyntax(message~ : String, line~ : Int)
-} derive(Eq, ToJson, @debug.Debug)
+  TooManyLocals(line~ : Int32)
+  TooManyConstants(line~ : Int32)
+  InvalidJumpTarget(line~ : Int32)
+  UndefinedVariable(name~ : String, line~ : Int32)
+  BreakOutsideLoop(line~ : Int32)
+  InvalidSyntax(message~ : String, line~ : Int32)
+}
 
 // Types and methods
+#derive(@debug.Debug)
 pub struct Compiler {
   code : Array[@opcodes.Instruction]
   constants : Array[@value.TValue]
   protos : Array[@proto.Proto[@value.TValue]]
   locals : Array[LocalVar]
   upvalues : Array[@proto.UpvalueDesc]
-  mut scope_depth : Int
-  mut next_register : Int
-  scope_register_base : Array[Int]
-  break_jumps : Array[Array[Int]]
+  mut scope_depth : Int32
+  mut next_register : Int32
+  scope_register_base : Array[Int32]
+  break_jumps : Array[Array[Int32]]
   mut is_vararg : Bool
   mut parent : Compiler?
-} derive(@debug.Debug)
-pub fn Compiler::compile_expr(Self, @parse.Expr) -> Int raise CompileError
+}
+pub fn Compiler::compile_expr(Self, @parse.Expr) -> Int32 raise CompileError
 pub fn Compiler::compile_stmt(Self, @parse.Stmt) -> Unit raise CompileError
-pub fn Compiler::finish(Self, Int, Bool) -> @proto.Proto[@value.TValue]
+pub fn Compiler::finish(Self, Int32, Bool) -> @proto.Proto[@value.TValue]
 pub fn Compiler::new() -> Self
 
-type LocalVar derive(@debug.Debug)
+#derive(@debug.Debug)
+type LocalVar
 
 // Type aliases
 
 // Traits
-

@@ -46,7 +46,8 @@ fn main {
   // Parse command line arguments
   let value = @clap.SimpleValue::new(parser.prog)
   try {
-    parser.parse(value, @sys.get_cli_args()) |> ignore
+    let args = if @env.args() is [_, .. rest] { rest.to_owned() } else { [] }
+    parser.parse(value, args) |> ignore
     handle_command(value)
   } catch {
     err => println("Error: \{err}")
@@ -148,11 +149,9 @@ fn handle_command(value : @clap.SimpleValue) -> Unit {
         _ => ()
       }
 
-      // Read the script file using synchronous Node.js bindings (js.mbt)
-      // Switch to mizchi/js Node fs for deterministic sync I/O under JS target
-      let content = @fs.read_file_as_string(file) catch {
+      let content = @fs.read_file_to_string(file) catch {
         err => {
-          println("Error reading file '\{file}': \{err}")
+          println("Error reading file '\{file}': \{@debug.to_string(err)}")
           return
         }
       }

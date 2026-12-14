@@ -4,23 +4,24 @@
 
 ///|
 /// Call frame - tracks a function invocation
+#derive(Debug)
 pub struct CallFrame {
   func : @value.FunctionValue // The function being executed
-  base : Int // Base stack index for this frame
-  mut pc : Int // Program counter within this frame
-  num_results : Int // Number of expected results
-  arg_count : Int // Number of arguments passed to this function
-} derive(Debug)
+  base : Int32 // Base stack index for this frame
+  mut pc : Int32 // Program counter within this frame
+  num_results : Int32 // Number of expected results
+  arg_count : Int32 // Number of arguments passed to this function
+}
 
 ///|
 /// Create a new call frame
 pub fn CallFrame::new(
   func : @value.FunctionValue,
-  base : Int,
-  num_results : Int,
-  arg_count : Int,
+  base : Int32,
+  num_results : Int32,
+  arg_count : Int32,
 ) -> CallFrame {
-  CallFrame::{ func, base, pc: 0, num_results, arg_count }
+  CallFrame::{ func, base, pc: 0, num_results, arg_count, }
 }
 
 ///|
@@ -38,7 +39,7 @@ pub struct LuaState {
   // Open upvalues - tracked by stack index
   // Maps stack index -> upvalue reference
   // Used to ensure multiple closures share the same upvalue for the same stack slot
-  open_upvalues : Map[Int, @value.Upvalue]
+  open_upvalues : Map[Int32, @value.Upvalue]
 
   // Optional compiler callback for dynamic code compilation (load())
   // Set by API layer during initialization to avoid circular dependencies
@@ -47,7 +48,7 @@ pub struct LuaState {
 
 ///|
 /// Custom Show implementation for LuaState (compiler field cannot be shown)
-pub impl Show for LuaState with output(self, logger) {
+pub impl Show for LuaState with fn output(self, logger) {
   let compiler_str = match self.compiler {
     Some(_) => "Some(<function>)"
     None => "None"
@@ -117,7 +118,7 @@ pub fn LuaState::pop(self : LuaState) -> @value.TValue raise StateError {
 /// Lua uses 1-based positive indices and negative indices from top
 /// - Positive: 1 = first element, 2 = second, etc.
 /// - Negative: -1 = top, -2 = second from top, etc.
-fn normalize_index(stack_size : Int, index : Int) -> Int? {
+fn normalize_index(stack_size : Int32, index : Int32) -> Int32? {
   if index > 0 {
     // Positive index: 1-based from bottom
     let array_index = index - 1
@@ -144,7 +145,7 @@ fn normalize_index(stack_size : Int, index : Int) -> Int? {
 /// Get value at stack index (negative indices count from top)
 pub fn LuaState::get(
   self : LuaState,
-  index : Int,
+  index : Int32,
 ) -> @value.TValue raise StateError {
   let stack_size = self.stack.length()
   match normalize_index(stack_size, index) {
@@ -157,7 +158,7 @@ pub fn LuaState::get(
 /// Set value at stack index
 pub fn LuaState::set(
   self : LuaState,
-  index : Int,
+  index : Int32,
   value : @value.TValue,
 ) -> Unit raise StateError {
   let stack_size = self.stack.length()
@@ -169,7 +170,7 @@ pub fn LuaState::set(
 
 ///|
 /// Get stack size
-pub fn LuaState::stack_size(self : LuaState) -> Int {
+pub fn LuaState::stack_size(self : LuaState) -> Int32 {
   self.stack.length()
 }
 
@@ -203,9 +204,9 @@ pub fn LuaState::has_global(self : LuaState, name : String) -> Bool {
 pub fn LuaState::push_frame(
   self : LuaState,
   func : @value.FunctionValue,
-  base : Int,
-  num_results : Int,
-  arg_count : Int,
+  base : Int32,
+  num_results : Int32,
+  arg_count : Int32,
 ) -> Unit {
   let frame = CallFrame::new(func, base, num_results, arg_count)
   self.call_stack.push(frame)
@@ -246,7 +247,7 @@ pub fn LuaState::current_frame_mut(
 
 ///|
 /// Get call stack depth
-pub fn LuaState::call_depth(self : LuaState) -> Int {
+pub fn LuaState::call_depth(self : LuaState) -> Int32 {
   self.call_stack.length()
 }
 
@@ -254,7 +255,7 @@ pub fn LuaState::call_depth(self : LuaState) -> Int {
 /// Update the PC of the current frame
 pub fn LuaState::update_pc(
   self : LuaState,
-  new_pc : Int,
+  new_pc : Int32,
 ) -> Unit raise StateError {
   let len = self.call_stack.length()
   if len > 0 {
@@ -270,7 +271,7 @@ pub fn LuaState::update_pc(
 /// Otherwise create a new one and track it
 pub fn LuaState::find_or_create_upvalue(
   self : LuaState,
-  stack_index : Int,
+  stack_index : Int32,
 ) -> @value.Upvalue {
   match self.open_upvalues.get(stack_index) {
     Some(uv) => uv
@@ -285,9 +286,9 @@ pub fn LuaState::find_or_create_upvalue(
 ///|
 /// Close all open upvalues at or above the given stack index
 /// Converts them from Open to Closed, capturing their current values
-pub fn LuaState::close_upvalues(self : LuaState, stack_index : Int) -> Unit {
+pub fn LuaState::close_upvalues(self : LuaState, stack_index : Int32) -> Unit {
   // Collect indices to remove (can't modify map while iterating)
-  let to_close : Array[Int] = []
+  let to_close : Array[Int32] = []
 
   for entry in self.open_upvalues {
     let (idx, uv) = entry

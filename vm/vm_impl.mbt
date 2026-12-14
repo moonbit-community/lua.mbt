@@ -72,16 +72,17 @@ pub fn execute(
 
 ///|
 /// Execution result - indicates what should happen after instruction
+#derive(Debug)
 enum ExecutionResult {
   Continue // Normal sequential execution
-  Jump(Int) // Jump by offset
+  Jump(Int32) // Jump by offset
   Call // Function call (frame already pushed)
   Return // Function return (frame already popped)
-} derive(Debug)
+}
 
 ///|
 /// Calculate maximum register index used in code
-fn calculate_max_register(code : Array[@opcodes.Instruction]) -> Int {
+fn calculate_max_register(code : Array[@opcodes.Instruction]) -> Int32 {
   let mut max = 0
   for instr in code {
     let a = instr.get_a()
@@ -113,7 +114,7 @@ pub fn execute_instruction(
   state : @state.LuaState,
   instr : @opcodes.Instruction,
   constants : Array[@value.TValue],
-  base : Int,
+  base : Int32,
 ) -> ExecutionResult raise VMError {
   let opcode = instr.get_opcode()
   match opcode {
@@ -1212,7 +1213,7 @@ pub fn execute_instruction(
 fn execute_binary_arith(
   state : @state.LuaState,
   instr : @opcodes.Instruction,
-  base : Int,
+  base : Int32,
   op : (Double, Double) -> Double raise VMError,
   name : String,
 ) -> Unit raise VMError {
@@ -1298,7 +1299,7 @@ fn execute_binary_arith(
 fn execute_comparison(
   state : @state.LuaState,
   instr : @opcodes.Instruction,
-  base : Int,
+  base : Int32,
   op : (@value.TValue, @value.TValue) -> Bool raise VMError,
   name : String,
 ) -> Bool raise VMError {
@@ -1363,10 +1364,10 @@ fn execute_comparison(
 fn execute_native_call(
   state : @state.LuaState,
   func_name : String,
-  a : Int,
-  b : Int,
-  _c : Int,
-  base : Int,
+  a : Int32,
+  b : Int32,
+  _c : Int32,
+  base : Int32,
 ) -> Unit raise VMError {
   // Collect arguments from stack starting at R[A+1]
   // b-1 is the number of arguments (b=1 means 0 args, b=2 means 1 arg, etc.)
@@ -1473,7 +1474,7 @@ fn call_native_function(
         let result = @stdlib.assert_(condition, message?)
         [result]
       } catch {
-        err => raise VMError::RuntimeError(message=err.to_string())
+        err => raise VMError::RuntimeError(message=Show::to_string(err))
       }
     }
     "error" => {
@@ -2073,7 +2074,7 @@ fn call_native_function(
         table.length()
       }
 
-      let result = StringBuilder::new()
+      let result = StringBuilder::StringBuilder()
       for i = start; i <= end; i = i + 1 {
         if i > start {
           result.write_string(sep)
@@ -2154,7 +2155,7 @@ fn call_native_function(
         table.length()
       }
 
-      let result = Array::new()
+      let result = Array()
       for i = start; i <= end; i = i + 1 {
         result.push(table.get_int(i))
       }
@@ -3007,7 +3008,7 @@ fn call_native_function(
         match search_res[0] {
           @value.TValue::String(file_path) => {
             // Read file and execute it
-            let src = @fs.read_file_as_string(file_path) catch {
+            let src = @fs.read_file_to_string(file_path) catch {
               _ =>
                 raise VMError::RuntimeError(message="error reading module file")
             }
@@ -3078,7 +3079,7 @@ fn call_native_function(
           )
       }
 
-      // Try to locate an existing file using Node's fs.existsSync
+      // Try to locate an existing file using the filesystem
       // Manual split by ";"
       let templates : Array[String] = []
       let mut current = ""
@@ -3107,7 +3108,7 @@ fn call_native_function(
               template[i].to_int().unsafe_to_char().to_string()
           }
         }
-        if @fs.existsSync(filepath) {
+        if @fs.path_exists(filepath) {
           found_path = Some(filepath)
           break
         } else {
@@ -3284,7 +3285,7 @@ fn call_bytecode_function(
 fn execute_call(
   state : @state.LuaState,
   instr : @opcodes.Instruction,
-  base : Int,
+  base : Int32,
 ) -> ExecutionResult raise VMError {
   let a = instr.get_a()
   let b = instr.get_b()
@@ -3482,8 +3483,8 @@ fn get_value_metamethod(
 /// RETURN A B: Return B values starting at stack[start]
 fn execute_return(
   state : @state.LuaState,
-  start : Int,
-  count : Int,
+  start : Int32,
+  count : Int32,
 ) -> Unit raise VMError {
   // Pop current frame
   let frame = state.pop_frame() catch {

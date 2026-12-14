@@ -2,7 +2,7 @@
 
 ///|
 test "lex numbers" {
-  let lexer = Lexer::new("42 3.14 0xFF")
+  let lexer = @lex.Lexer::new("42 3.14 0xFF")
   let tok1 = try! lexer.next_token()
   json_inspect(tok1.type_, content="TkNumber")
   inspect(tok1.lexeme, content="42")
@@ -16,7 +16,7 @@ test "lex numbers" {
 
 ///|
 test "lex keywords" {
-  let lexer = Lexer::new("if then else end")
+  let lexer = @lex.Lexer::new("if then else end")
   let tok1 = try! lexer.next_token()
   json_inspect(tok1.type_, content="TkIf")
   let tok2 = try! lexer.next_token()
@@ -29,7 +29,7 @@ test "lex keywords" {
 
 ///|
 test "lex identifiers" {
-  let lexer = Lexer::new("foo bar_123 _test")
+  let lexer = @lex.Lexer::new("foo bar_123 _test")
   let tok1 = try! lexer.next_token()
   json_inspect(tok1.type_, content="TkName")
   inspect(tok1.lexeme, content="foo")
@@ -43,7 +43,7 @@ test "lex strings" {
   let source =
     #|"hello world" 'test'
     #|
-  let lexer = Lexer::new(source)
+  let lexer = @lex.Lexer::new(source)
   let tok1 = try! lexer.next_token()
   json_inspect(tok1.type_, content="TkString")
   inspect(tok1.lexeme, content="hello world")
@@ -54,7 +54,7 @@ test "lex strings" {
 
 ///|
 test "lex operators" {
-  let lexer = Lexer::new("+ - * / == ~= <= >=")
+  let lexer = @lex.Lexer::new("+ - * / == ~= <= >=")
   json_inspect((try! lexer.next_token()).type_, content="TkPlus")
   json_inspect((try! lexer.next_token()).type_, content="TkMinus")
   json_inspect((try! lexer.next_token()).type_, content="TkMul")
@@ -71,7 +71,7 @@ test "track line and column positions" {
     #|local x = 1
     #|local y = 2
     #|
-  let lexer = Lexer::new(source)
+  let lexer = @lex.Lexer::new(source)
   let tok1 = try! lexer.next_token()
   inspect(tok1.line, content="1")
   inspect(tok1.column, content="1")

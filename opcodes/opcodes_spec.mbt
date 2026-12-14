@@ -4,6 +4,7 @@
 
 ///|
 /// Instruction encoding formats
+#derive(Eq, Debug, ToJson)
 pub(all) enum OpMode {
   ABC // A(8) | k(1) | B(8) | C(8) | Op(7)
   VABC // A(8) | k(1) | vB(6) | vC(10) | Op(7)
@@ -11,10 +12,11 @@ pub(all) enum OpMode {
   AsBx // A(8) | sBx(17 signed) | Op(7)
   Ax // Ax(25) | Op(7)
   SJ // sJ(25 signed) | Op(7)
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Lua VM opcodes (subset for initial implementation)
+#derive(Eq, Debug, ToJson)
 pub(all) enum OpCode {
   // Load/Store
   Move // R[A] := R[B]
@@ -75,7 +77,7 @@ pub(all) enum OpCode {
 
   // Varargs
   Vararg // R[A], R[A+1], ..., R[A+C-2] = vararg
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// 32-bit instruction type
@@ -87,9 +89,9 @@ pub type Instruction
 #declaration_only
 pub fn Instruction::abc(
   op : OpCode,
-  a : Int,
-  b : Int,
-  c : Int,
+  a : Int32,
+  b : Int32,
+  c : Int32,
   k : Bool,
 ) -> Instruction {
   ...
@@ -98,28 +100,28 @@ pub fn Instruction::abc(
 ///|
 /// Create an ABx format instruction
 #declaration_only
-pub fn Instruction::abx(op : OpCode, a : Int, bx : Int) -> Instruction {
+pub fn Instruction::abx(op : OpCode, a : Int32, bx : Int32) -> Instruction {
   ...
 }
 
 ///|
 /// Create an AsBx format instruction
 #declaration_only
-pub fn Instruction::asbx(op : OpCode, a : Int, sbx : Int) -> Instruction {
+pub fn Instruction::asbx(op : OpCode, a : Int32, sbx : Int32) -> Instruction {
   ...
 }
 
 ///|
 /// Create an Ax format instruction
 #declaration_only
-pub fn Instruction::ax(op : OpCode, ax : Int) -> Instruction {
+pub fn Instruction::ax(op : OpCode, ax : Int32) -> Instruction {
   ...
 }
 
 ///|
 /// Create an sJ format instruction
 #declaration_only
-pub fn Instruction::sj(op : OpCode, sj : Int) -> Instruction {
+pub fn Instruction::sj(op : OpCode, sj : Int32) -> Instruction {
   ...
 }
 
@@ -133,21 +135,21 @@ pub fn Instruction::get_opcode(self : Instruction) -> OpCode {
 ///|
 /// Extract A field from instruction
 #declaration_only
-pub fn Instruction::get_a(self : Instruction) -> Int {
+pub fn Instruction::get_a(self : Instruction) -> Int32 {
   ...
 }
 
 ///|
 /// Extract B field from ABC instruction
 #declaration_only
-pub fn Instruction::get_b(self : Instruction) -> Int {
+pub fn Instruction::get_b(self : Instruction) -> Int32 {
   ...
 }
 
 ///|
 /// Extract C field from ABC instruction
 #declaration_only
-pub fn Instruction::get_c(self : Instruction) -> Int {
+pub fn Instruction::get_c(self : Instruction) -> Int32 {
   ...
 }
 
@@ -161,28 +163,28 @@ pub fn Instruction::get_k(self : Instruction) -> Bool {
 ///|
 /// Extract Bx field from ABx instruction
 #declaration_only
-pub fn Instruction::get_bx(self : Instruction) -> Int {
+pub fn Instruction::get_bx(self : Instruction) -> Int32 {
   ...
 }
 
 ///|
 /// Extract sBx field from AsBx instruction
 #declaration_only
-pub fn Instruction::get_sbx(self : Instruction) -> Int {
+pub fn Instruction::get_sbx(self : Instruction) -> Int32 {
   ...
 }
 
 ///|
 /// Extract Ax field from Ax instruction
 #declaration_only
-pub fn Instruction::get_ax(self : Instruction) -> Int {
+pub fn Instruction::get_ax(self : Instruction) -> Int32 {
   ...
 }
 
 ///|
 /// Extract sJ field from sJ instruction
 #declaration_only
-pub fn Instruction::get_sj(self : Instruction) -> Int {
+pub fn Instruction::get_sj(self : Instruction) -> Int32 {
   ...
 }
 

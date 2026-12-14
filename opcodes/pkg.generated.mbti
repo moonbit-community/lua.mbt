@@ -3,34 +3,37 @@ package "lua/opcodes"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
 pub fn op_mode(OpCode) -> OpMode
 
-pub fn opcode_to_int(OpCode) -> Int
+pub fn opcode_to_int(OpCode) -> Int32
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct Instruction {
-  bits : UInt
-} derive(Eq, @debug.Debug)
-pub fn Instruction::abc(OpCode, Int, Int, Int, Bool) -> Self
-pub fn Instruction::abx(OpCode, Int, Int) -> Self
-pub fn Instruction::asbx(OpCode, Int, Int) -> Self
-pub fn Instruction::ax(OpCode, Int) -> Self
-pub fn Instruction::get_a(Self) -> Int
-pub fn Instruction::get_ax(Self) -> Int
-pub fn Instruction::get_b(Self) -> Int
-pub fn Instruction::get_bx(Self) -> Int
-pub fn Instruction::get_c(Self) -> Int
+  bits : UInt32
+}
+pub fn Instruction::abc(OpCode, Int32, Int32, Int32, Bool) -> Self
+pub fn Instruction::abx(OpCode, Int32, Int32) -> Self
+pub fn Instruction::asbx(OpCode, Int32, Int32) -> Self
+pub fn Instruction::ax(OpCode, Int32) -> Self
+pub fn Instruction::get_a(Self) -> Int32
+pub fn Instruction::get_ax(Self) -> Int32
+pub fn Instruction::get_b(Self) -> Int32
+pub fn Instruction::get_bx(Self) -> Int32
+pub fn Instruction::get_c(Self) -> Int32
 pub fn Instruction::get_k(Self) -> Bool
 pub fn Instruction::get_opcode(Self) -> OpCode
-pub fn Instruction::get_sbx(Self) -> Int
-pub fn Instruction::get_sj(Self) -> Int
-pub fn Instruction::sj(OpCode, Int) -> Self
+pub fn Instruction::get_sbx(Self) -> Int32
+pub fn Instruction::get_sj(Self) -> Int32
+pub fn Instruction::sj(OpCode, Int32) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum OpCode {
   Move
   LoadK
@@ -72,8 +75,9 @@ pub(all) enum OpCode {
   GetGlobal
   SetGlobal
   Vararg
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum OpMode {
   ABC
   VABC
@@ -81,9 +85,8 @@ pub(all) enum OpMode {
   AsBx
   Ax
   SJ
-} derive(Eq, ToJson, @debug.Debug)
+}
 
 // Type aliases
 
 // Traits
-
