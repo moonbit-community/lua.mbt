@@ -15,9 +15,9 @@ moon run cmd -- [OPTIONS] [SCRIPT] [ARGS...]
 ```
 
 Backend/I/O
-- Preferred target is `js` (see `moon.mod.json`).
-- CLI file I/O uses synchronous Node bindings via `mizchi/js/node/fs` (js.mbt), e.g. `@fs.read_file_as_string(path)`.
-- Reference: https://github.com/mizchi/js.mbt
+- Preferred target is `js` (see `moon.mod`).
+- CLI file I/O uses `@fs.read_file_to_string(path)` from `moonbitlang/x/fs`.
+- Reference: https://github.com/moonbitlang/x/tree/main/fs
 
 ## Command-line Options
 

@@ -1473,7 +1473,7 @@ fn call_native_function(
         let result = @stdlib.assert_(condition, message?)
         [result]
       } catch {
-        err => raise VMError::RuntimeError(message=err.to_string())
+        err => raise VMError::RuntimeError(message=Show::to_string(err))
       }
     }
     "error" => {
@@ -3007,7 +3007,7 @@ fn call_native_function(
         match search_res[0] {
           @value.TValue::String(file_path) => {
             // Read file and execute it
-            let src = @fs.read_file_as_string(file_path) catch {
+            let src = @fs.read_file_to_string(file_path) catch {
               _ =>
                 raise VMError::RuntimeError(message="error reading module file")
             }
@@ -3078,7 +3078,7 @@ fn call_native_function(
           )
       }
 
-      // Try to locate an existing file using Node's fs.existsSync
+      // Try to locate an existing file using the filesystem
       // Manual split by ";"
       let templates : Array[String] = []
       let mut current = ""
@@ -3107,7 +3107,7 @@ fn call_native_function(
               template[i].to_int().unsafe_to_char().to_string()
           }
         }
-        if @fs.existsSync(filepath) {
+        if @fs.path_exists(filepath) {
           found_path = Some(filepath)
           break
         } else {
