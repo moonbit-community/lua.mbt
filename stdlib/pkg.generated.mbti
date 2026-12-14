@@ -5,6 +5,7 @@ import {
   "lua/state",
   "lua/value",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -24,7 +25,7 @@ pub fn math_max(Array[@value.TValue]) -> @value.TValue raise StdlibError
 
 pub fn math_min(Array[@value.TValue]) -> @value.TValue raise StdlibError
 
-pub fn math_random(m? : @value.TValue, n? : @value.TValue, Int) -> (@value.TValue, Int) raise StdlibError
+pub fn math_random(m? : @value.TValue, n? : @value.TValue, Int32) -> (@value.TValue, Int32) raise StdlibError
 
 pub fn math_sin(@value.TValue) -> @value.TValue raise StdlibError
 
@@ -34,21 +35,21 @@ pub fn print(Array[@value.TValue]) -> Unit
 
 pub fn register_stdlib(@state.LuaState) -> Unit
 
-pub fn string_find(@value.TValue, @value.TValue, init? : Int) -> (Int, Int) raise StdlibError
+pub fn string_find(@value.TValue, @value.TValue, init? : Int32) -> (Int32, Int32) raise StdlibError
 
 pub fn string_format(@value.TValue, Array[@value.TValue]) -> String raise StdlibError
 
-pub fn string_gsub(@value.TValue, @value.TValue, @value.TValue) -> (String, Int) raise StdlibError
+pub fn string_gsub(@value.TValue, @value.TValue, @value.TValue) -> (String, Int32) raise StdlibError
 
-pub fn string_len(@value.TValue) -> Int raise StdlibError
+pub fn string_len(@value.TValue) -> Int32 raise StdlibError
 
 pub fn string_lower(@value.TValue) -> String raise StdlibError
 
-pub fn string_rep(@value.TValue, Int) -> String raise StdlibError
+pub fn string_rep(@value.TValue, Int32) -> String raise StdlibError
 
 pub fn string_reverse(@value.TValue) -> String raise StdlibError
 
-pub fn string_sub(@value.TValue, Int, j? : Int) -> String raise StdlibError
+pub fn string_sub(@value.TValue, Int32, j? : Int32) -> String raise StdlibError
 
 pub fn string_upper(@value.TValue) -> String raise StdlibError
 
@@ -59,10 +60,11 @@ pub fn tostring(@value.TValue) -> String
 pub fn type_(@value.TValue) -> String
 
 // Errors
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) suberror StdlibError {
-  InvalidArgument(func~ : String, arg~ : Int, message~ : String)
+  InvalidArgument(func~ : String, arg~ : Int32, message~ : String)
   TypeMismatch(func~ : String, expected~ : String, actual~ : String)
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub impl Show for StdlibError
 
 // Types and methods
@@ -70,4 +72,3 @@ pub impl Show for StdlibError
 // Type aliases
 
 // Traits
-

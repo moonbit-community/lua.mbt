@@ -4,11 +4,12 @@
 
 ///|
 /// Local variable information
+#derive(Debug)
 struct LocalVar {
   name : String
-  register : Int
-  scope_depth : Int
-} derive(Debug)
+  register : Int32
+  scope_depth : Int32
+}
 
 ///|
 /// Helper: Split string by dots into array of parts
@@ -38,6 +39,7 @@ fn split_by_dots(s : String) -> Array[String] {
 
 ///|
 /// Compiler state
+#derive(Debug)
 pub struct Compiler {
   // Generated instructions
   code : Array[@opcodes.Instruction]
@@ -55,23 +57,23 @@ pub struct Compiler {
   upvalues : Array[@proto.UpvalueDesc]
 
   // Current scope depth (0 = global)
-  mut scope_depth : Int
+  mut scope_depth : Int32
 
   // Next free register
-  mut next_register : Int
+  mut next_register : Int32
 
   // Stack of register counts at each scope level (for restoring on exit)
-  scope_register_base : Array[Int]
+  scope_register_base : Array[Int32]
 
   // Stack of break jump positions for nested loops
-  break_jumps : Array[Array[Int]]
+  break_jumps : Array[Array[Int32]]
 
   // Is this function a vararg function?
   mut is_vararg : Bool
 
   // Parent compiler for upvalue resolution (for closures)
   mut parent : Compiler?
-} derive(Debug)
+}
 
 ///|
 /// Create a new compiler
@@ -93,7 +95,7 @@ pub fn Compiler::new() -> Compiler {
 
 ///|
 /// Allocate a new register
-fn Compiler::alloc_register(self : Compiler) -> Int {
+fn Compiler::alloc_register(self : Compiler) -> Int32 {
   let reg = self.next_register
   self.next_register = self.next_register + 1
   reg
@@ -104,7 +106,7 @@ fn Compiler::alloc_register(self : Compiler) -> Int {
 fn Compiler::add_constant(
   self : Compiler,
   value : @value.TValue,
-) -> Int raise CompileError {
+) -> Int32 raise CompileError {
   // Check if constant already exists
   for i, c in self.constants {
     if c.equal(value) {
@@ -126,7 +128,7 @@ fn Compiler::add_constant(
 fn Compiler::add_proto(
   self : Compiler,
   proto : @proto.Proto[@value.TValue],
-) -> Int {
+) -> Int32 {
   let index = self.protos.length()
   self.protos.push(proto)
   index
@@ -134,7 +136,7 @@ fn Compiler::add_proto(
 
 ///|
 /// Look up a local variable by name (returns the most recent one)
-fn Compiler::find_local(self : Compiler, name : String) -> Int? {
+fn Compiler::find_local(self : Compiler, name : String) -> Int32? {
   // Search backwards to find the most recent local with this name
   let len = self.locals.length()
   for i = len - 1; i >= 0; i = i - 1 {
@@ -150,7 +152,7 @@ fn Compiler::find_local(self : Compiler, name : String) -> Int? {
 fn Compiler::add_local(
   self : Compiler,
   name : String,
-) -> Int raise CompileError {
+) -> Int32 raise CompileError {
   let reg = self.alloc_register()
   if reg > 255 {
     raise CompileError::TooManyLocals(line=0)
@@ -169,9 +171,9 @@ fn Compiler::add_local(
 fn Compiler::add_upvalue(
   self : Compiler,
   in_stack : Bool,
-  index : Int,
+  index : Int32,
   name : String,
-) -> Int {
+) -> Int32 {
   // Check if this upvalue already exists
   for i = 0; i < self.upvalues.length(); i = i + 1 {
     let uv = self.upvalues[i]
@@ -193,7 +195,7 @@ fn resolve_upvalue(
   compiler : Compiler,
   parent : Compiler,
   name : String,
-) -> Int? {
+) -> Int32? {
   // First, try to find as a local in the parent
   match parent.find_local(name) {
     Some(local_reg) =>
@@ -236,7 +238,7 @@ fn compile_function_body(
   is_vararg : Bool,
   body : @parse.Stmt,
   parent : Compiler?,
-) -> (@proto.Proto[@value.TValue], Int) raise CompileError {
+) -> (@proto.Proto[@value.TValue], Int32) raise CompileError {
   let func_compiler = Compiler::new()
   func_compiler.is_vararg = is_vararg
   func_compiler.parent = parent // Set parent for upvalue resolution
@@ -262,13 +264,13 @@ fn Compiler::emit(self : Compiler, instr : @opcodes.Instruction) -> Unit {
 
 ///|
 /// Get current code position (PC)
-fn Compiler::current_pc(self : Compiler) -> Int {
+fn Compiler::current_pc(self : Compiler) -> Int32 {
   self.code.length()
 }
 
 ///|
 /// Emit a jump instruction with placeholder, returns the patch position
-fn Compiler::emit_jump(self : Compiler) -> Int {
+fn Compiler::emit_jump(self : Compiler) -> Int32 {
   let pos = self.current_pc()
   // Emit jump with 0 offset, to be patched later
   self.emit(@opcodes.Instruction::asbx(@opcodes.OpCode::Jmp, 0, 0))
@@ -277,7 +279,7 @@ fn Compiler::emit_jump(self : Compiler) -> Int {
 
 ///|
 /// Patch a jump instruction at given position to jump to current PC
-fn Compiler::patch_jump(self : Compiler, pos : Int) -> Unit {
+fn Compiler::patch_jump(self : Compiler, pos : Int32) -> Unit {
   let offset = self.current_pc() - pos - 1
   self.code[pos] = @opcodes.Instruction::asbx(@opcodes.OpCode::Jmp, 0, offset)
 }
@@ -343,7 +345,11 @@ fn Compiler::add_break(self : Compiler) -> Unit raise CompileError {
 
 ///|
 /// Patch a jump instruction to jump to specific target
-fn Compiler::patch_jump_to(self : Compiler, pos : Int, target : Int) -> Unit {
+fn Compiler::patch_jump_to(
+  self : Compiler,
+  pos : Int32,
+  target : Int32,
+) -> Unit {
   let offset = target - pos - 1
   self.code[pos] = @opcodes.Instruction::asbx(@opcodes.OpCode::Jmp, 0, offset)
 }
@@ -429,7 +435,7 @@ pub fn Compiler::compile_stmt(
             }
 
             // Register all local variables first
-            let local_regs : Array[Int] = []
+            let local_regs : Array[Int32] = []
             for name in names {
               let local_reg = self.add_local(name)
               local_regs.push(local_reg)
@@ -477,7 +483,7 @@ pub fn Compiler::compile_stmt(
       }
 
       // Normal case: compile values first
-      let value_regs : Array[Int] = []
+      let value_regs : Array[Int32] = []
       for value in values {
         let reg = self.compile_expr(value)
         value_regs.push(reg)
@@ -523,7 +529,7 @@ pub fn Compiler::compile_stmt(
     }
     @parse.Stmt::Assign(lvals, rvals) => {
       // Compile rvalues first
-      let value_regs : Array[Int] = []
+      let value_regs : Array[Int32] = []
       for value in rvals {
         let reg = self.compile_expr(value)
         value_regs.push(reg)
@@ -531,7 +537,7 @@ pub fn Compiler::compile_stmt(
 
       // Copy RHS values to temporary registers to prevent overwriting
       // This is necessary for cases like: a, b = b, a
-      let temp_regs : Array[Int] = []
+      let temp_regs : Array[Int32] = []
       for value_reg in value_regs {
         let temp_reg = self.alloc_register()
         self.emit(
@@ -1484,7 +1490,7 @@ pub fn Compiler::compile_stmt(
       }
 
       // Create loop variables as locals
-      let var_regs : Array[Int] = []
+      let var_regs : Array[Int32] = []
       for name in names {
         let reg = self.add_local(name)
         var_regs.push(reg)
@@ -1621,8 +1627,8 @@ pub fn Compiler::compile_stmt(
 fn Compiler::compile_expr_multires(
   self : Compiler,
   expr : @parse.Expr,
-  target_reg : Int,
-) -> Int raise CompileError {
+  target_reg : Int32,
+) -> Int32 raise CompileError {
   match expr {
     @parse.Expr::Call(func_expr, args) => {
       // Compile the function expression
@@ -1777,7 +1783,7 @@ fn Compiler::compile_expr_multires(
 pub fn Compiler::compile_expr(
   self : Compiler,
   expr : @parse.Expr,
-) -> Int raise CompileError {
+) -> Int32 raise CompileError {
   match expr {
     @parse.Expr::Nil => {
       let reg = self.alloc_register()
@@ -3048,7 +3054,7 @@ pub fn Compiler::compile_expr(
 /// Finalize and get the compiled prototype
 pub fn Compiler::finish(
   self : Compiler,
-  param_count : Int,
+  param_count : Int32,
   is_vararg : Bool,
 ) -> @proto.Proto[@value.TValue] {
   if self.upvalues.length() > 0 {

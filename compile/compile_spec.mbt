@@ -4,14 +4,15 @@
 
 ///|
 /// Compilation errors
+#derive(Eq, Debug, ToJson)
 pub(all) suberror CompileError {
-  TooManyLocals(line~ : Int)
-  TooManyConstants(line~ : Int)
-  InvalidJumpTarget(line~ : Int)
-  UndefinedVariable(name~ : String, line~ : Int)
-  BreakOutsideLoop(line~ : Int)
-  InvalidSyntax(message~ : String, line~ : Int)
-} derive(Eq, Debug, ToJson)
+  TooManyLocals(line~ : Int32)
+  TooManyConstants(line~ : Int32)
+  InvalidJumpTarget(line~ : Int32)
+  UndefinedVariable(name~ : String, line~ : Int32)
+  BreakOutsideLoop(line~ : Int32)
+  InvalidSyntax(message~ : String, line~ : Int32)
+}
 
 ///|
 /// Compiler state
@@ -41,7 +42,7 @@ pub fn Compiler::compile_stmt(
 pub fn Compiler::compile_expr(
   self : Compiler,
   expr : @parse.Expr,
-) -> Int raise CompileError {
+) -> Int32 raise CompileError {
   ...
 }
 
@@ -50,7 +51,7 @@ pub fn Compiler::compile_expr(
 #declaration_only
 pub fn Compiler::finish(
   self : Compiler,
-  param_count : Int,
+  param_count : Int32,
   is_vararg : Bool,
 ) -> @proto.Proto[@value.TValue] {
   ...

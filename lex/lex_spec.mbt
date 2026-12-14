@@ -4,6 +4,7 @@
 
 ///|
 /// Lua token types
+#derive(Eq, Debug, ToJson)
 pub(all) enum TokenType {
   // Literals
   TkNumber
@@ -71,27 +72,29 @@ pub(all) enum TokenType {
   TkComma // ,
   TkDot // .
   TkEof
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Lexer errors
+#derive(Eq, Debug, ToJson)
 pub(all) suberror LexError {
-  UnexpectedChar(pos~ : Int, char~ : Char)
-  UnterminatedString(pos~ : Int)
-  InvalidNumber(pos~ : Int, text~ : String)
-  InvalidEscape(pos~ : Int, char~ : Char)
-  InvalidLongString(pos~ : Int)
-  UnterminatedLongString(pos~ : Int)
-} derive(Eq, Debug, ToJson)
+  UnexpectedChar(pos~ : Int32, char~ : Char)
+  UnterminatedString(pos~ : Int32)
+  InvalidNumber(pos~ : Int32, text~ : String)
+  InvalidEscape(pos~ : Int32, char~ : Char)
+  InvalidLongString(pos~ : Int32)
+  UnterminatedLongString(pos~ : Int32)
+}
 
 ///|
 /// Token with position information
+#derive(Eq, Debug, ToJson)
 pub(all) struct Token {
   type_ : TokenType
   lexeme : String
-  line : Int
-  column : Int
-} derive(Eq, Debug, ToJson)
+  line : Int32
+  column : Int32
+}
 
 ///|
 /// Lexer state
@@ -129,13 +132,13 @@ pub fn Lexer::is_eof(self : Lexer) -> Bool {
 ///|
 /// Get current line number
 #declaration_only
-pub fn Lexer::current_line(self : Lexer) -> Int {
+pub fn Lexer::current_line(self : Lexer) -> Int32 {
   ...
 }
 
 ///|
 /// Get current column number
 #declaration_only
-pub fn Lexer::current_column(self : Lexer) -> Int {
+pub fn Lexer::current_column(self : Lexer) -> Int32 {
   ...
 }

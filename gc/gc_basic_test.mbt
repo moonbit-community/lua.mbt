@@ -2,7 +2,7 @@
 
 ///|
 test "create new GC" {
-  let gc = GC::new()
+  let gc = @gc.GC::new()
   let stats = gc.stats()
   inspect(stats.num_objects, content="0")
   inspect(stats.num_collections, content="0")
@@ -10,7 +10,7 @@ test "create new GC" {
 
 ///|
 test "allocate objects" {
-  let gc = GC::new()
+  let gc = @gc.GC::new()
   let obj1 = try! gc.allocate(100)
   let obj2 = try! gc.allocate(200)
   ignore(obj1)
@@ -22,7 +22,7 @@ test "allocate objects" {
 
 ///|
 test "mark and sweep" {
-  let gc = GC::new()
+  let gc = @gc.GC::new()
   let obj1 = try! gc.allocate(100)
   let _obj2 = try! gc.allocate(200)
 
@@ -36,7 +36,7 @@ test "mark and sweep" {
 
 ///|
 test "GC statistics" {
-  let gc = GC::new()
+  let gc = @gc.GC::new()
   ignore(try! gc.allocate(100))
   ignore(try! gc.allocate(200))
   let stats1 = gc.stats()
@@ -48,7 +48,7 @@ test "GC statistics" {
 
 ///|
 test "GC configuration" {
-  let gc = GC::new()
+  let gc = @gc.GC::new()
   gc.set_pause(200)
   gc.set_step_mul(150)
 

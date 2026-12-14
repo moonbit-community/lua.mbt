@@ -68,7 +68,7 @@ pub fn tonumber(value : @value.TValue) -> @value.TValue raise StdlibError {
 
 ///|
 /// Parse a hexadecimal string to an integer
-fn parse_hex_string(hex_str : String) -> Int? {
+fn parse_hex_string(hex_str : String) -> Int32? {
   let mut result = 0
   for i = 0; i < hex_str.length(); i = i + 1 {
     let c = hex_str[i]
@@ -198,7 +198,7 @@ pub fn math_sqrt(x : @value.TValue) -> @value.TValue raise StdlibError {
 
 ///|
 /// string.len(s) - String length
-pub fn string_len(s : @value.TValue) -> Int raise StdlibError {
+pub fn string_len(s : @value.TValue) -> Int32 raise StdlibError {
   match s {
     @value.TValue::String(str) => str.length()
     _ =>
@@ -215,15 +215,15 @@ pub fn string_len(s : @value.TValue) -> Int raise StdlibError {
 /// Lua uses 1-based indexing and supports negative indices
 pub fn string_sub(
   s : @value.TValue,
-  i : Int,
-  j? : Int,
+  i : Int32,
+  j? : Int32,
 ) -> String raise StdlibError {
   match s {
     @value.TValue::String(str) => {
       let len = str.length()
 
       // Convert Lua 1-based index to 0-based, handle negative indices
-      fn normalize_index(idx : Int, len : Int) -> Int {
+      fn normalize_index(idx : Int32, len : Int32) -> Int32 {
         if idx < 0 {
           len + idx + 1 // Negative index counts from end
         } else if idx == 0 {
@@ -324,7 +324,7 @@ pub fn string_lower(s : @value.TValue) -> String raise StdlibError {
 
 ///|
 /// string.rep(s, n) - Repeat a string n times
-pub fn string_rep(s : @value.TValue, n : Int) -> String raise StdlibError {
+pub fn string_rep(s : @value.TValue, n : Int32) -> String raise StdlibError {
   match s {
     @value.TValue::String(str) => {
       if n < 0 {
@@ -432,10 +432,10 @@ fn matches_class(ch : UInt16, class : UInt16) -> Bool {
 /// Returns (matched_length, end_pos) or (-1, -1) if no match
 fn match_pattern(
   str : String,
-  str_pos : Int,
+  str_pos : Int32,
   pat : String,
-  pat_pos : Int,
-) -> (Int, Int) {
+  pat_pos : Int32,
+) -> (Int32, Int32) {
   let str_len = str.length()
   let pat_len = pat.length()
 
@@ -567,8 +567,8 @@ fn match_pattern(
 pub fn string_find(
   s : @value.TValue,
   pattern : @value.TValue,
-  init? : Int,
-) -> (Int, Int) raise StdlibError {
+  init? : Int32,
+) -> (Int32, Int32) raise StdlibError {
   match (s, pattern) {
     (@value.TValue::String(str), @value.TValue::String(pat)) => {
       let start_pos = match init {
@@ -643,7 +643,7 @@ pub fn string_gsub(
   s : @value.TValue,
   pattern : @value.TValue,
   repl : @value.TValue,
-) -> (String, Int) raise StdlibError {
+) -> (String, Int32) raise StdlibError {
   match (s, pattern, repl) {
     (
       @value.TValue::String(str),
@@ -912,8 +912,8 @@ pub fn math_max(
 pub fn math_random(
   m? : @value.TValue,
   n? : @value.TValue,
-  seed : Int,
-) -> (@value.TValue, Int) raise StdlibError {
+  seed : Int32,
+) -> (@value.TValue, Int32) raise StdlibError {
   // Simple LCG: next = (a * seed + c) mod m
   let a = 1103515245
   let c = 12345

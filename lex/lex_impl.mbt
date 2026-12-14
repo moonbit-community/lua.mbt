@@ -4,18 +4,19 @@
 
 ///|
 /// Lexer state
+#derive(Debug)
 pub struct Lexer {
   source : String
-  mut pos : Int
-  mut line : Int
-  mut column : Int
+  mut pos : Int32
+  mut line : Int32
+  mut column : Int32
   mut peek : Token?
-} derive(Debug)
+}
 
 ///|
 /// Create a new lexer from source code
 pub fn Lexer::new(source : String) -> Lexer {
-  let lexer = Lexer::{ source, pos: 0, line: 1, column: 1, peek: None }
+  let lexer = Lexer::{ source, pos: 0, line: 1, column: 1, peek: None, }
 
   // Skip shebang on first line (Unix script compatibility)
   // If first line starts with #, skip it
@@ -366,7 +367,7 @@ fn Lexer::scan_string(self : Lexer, quote : Char) -> Token raise LexError {
   let start_line = self.line
   let start_column = self.column
   ignore(self.advance()) // consume opening quote
-  let content = StringBuilder::new()
+  let content = StringBuilder::StringBuilder()
   while true {
     match self.current() {
       None => raise LexError::UnterminatedString(pos=self.pos)
@@ -624,7 +625,7 @@ fn Lexer::scan_long_string(self : Lexer) -> Token raise LexError {
   }
 
   // Read content until closing ']' with matching '=' count
-  let content = StringBuilder::new()
+  let content = StringBuilder::StringBuilder()
   while true {
     match self.current() {
       None => raise LexError::UnterminatedLongString(pos=self.pos)
@@ -688,7 +689,7 @@ fn Lexer::scan_identifier(self : Lexer) -> Token {
     Some(kw) => kw
     None => TokenType::TkName
   }
-  Token::{ type_, lexeme, line: start_line, column: start_column }
+  Token::{ type_, lexeme, line: start_line, column: start_column, }
 }
 
 ///|
@@ -1088,12 +1089,12 @@ pub fn Lexer::is_eof(self : Lexer) -> Bool {
 
 ///|
 /// Get current line number
-pub fn Lexer::current_line(self : Lexer) -> Int {
+pub fn Lexer::current_line(self : Lexer) -> Int32 {
   self.line
 }
 
 ///|
 /// Get current column number
-pub fn Lexer::current_column(self : Lexer) -> Int {
+pub fn Lexer::current_column(self : Lexer) -> Int32 {
   self.column
 }

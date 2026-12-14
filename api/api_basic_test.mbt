@@ -2,13 +2,13 @@
 
 ///|
 test "create API context" {
-  let api = LuaAPI::new()
+  let api = @api.LuaAPI::new()
   inspect(api.get_top(), content="0")
 }
 
 ///|
 test "push and get numbers" {
-  let api = LuaAPI::new()
+  let api = @api.LuaAPI::new()
   api.push_number(3.14)
   api.push_boolean(true)
   api.push_nil()
@@ -19,7 +19,7 @@ test "push and get numbers" {
 
 ///|
 test "set and get globals" {
-  let api = LuaAPI::new()
+  let api = @api.LuaAPI::new()
   api.push_number(42.0)
   api.set_global("x")
   api.get_global("x")
@@ -28,7 +28,7 @@ test "set and get globals" {
 
 ///|
 test "load and execute simple local declaration" {
-  let api = LuaAPI::new()
+  let api = @api.LuaAPI::new()
   // Simple local variable declaration and arithmetic
   let status = try! api.load_string("local x = 1 + 2")
   json_inspect(status, content="OK")
@@ -36,9 +36,9 @@ test "load and execute simple local declaration" {
 
 ///|
 test "syntax error handling" {
-  let api = LuaAPI::new()
-  let result = try Ok(api.load_string("invalid lua @#$ code")) catch { e => Err(e) }
-  guard result is Err(APIError::SyntaxError(_)) else {
+  let api = @api.LuaAPI::new()
+  let result = Ok(api.load_string("invalid lua @#$ code")) catch { e => Err(e) }
+  guard result is Err(@api.APIError::SyntaxError(_)) else {
     fail("Expected SyntaxError")
   }
 }

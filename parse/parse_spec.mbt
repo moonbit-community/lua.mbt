@@ -4,14 +4,16 @@
 
 ///|
 /// Parse errors
+#derive(Eq, Debug, ToJson)
 pub(all) suberror ParseError {
-  UnexpectedToken(expected~ : String, actual~ : String, line~ : Int)
-  UnexpectedEof(line~ : Int)
-  InvalidSyntax(message~ : String, line~ : Int)
-} derive(Eq, Debug, ToJson)
+  UnexpectedToken(expected~ : String, actual~ : String, line~ : Int32)
+  UnexpectedEof(line~ : Int32)
+  InvalidSyntax(message~ : String, line~ : Int32)
+}
 
 ///|
 /// AST Expression nodes
+#derive(Eq, Debug, ToJson)
 pub(all) enum Expr {
   Nil
   Bool(Bool)
@@ -64,10 +66,11 @@ pub(all) enum Expr {
   MethodCall(Expr, String, Array[Expr]) // obj:method(args)
   TableConstructor(Array[(Expr?, Expr)]) // {[key]=value, value, ...}
   Function(Array[String], Bool, Stmt) // (params, is_vararg, body)
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// AST Statement nodes
+#derive(Eq, Debug, ToJson)
 pub(all) enum Stmt {
   Block(Array[Stmt])
   Assign(Array[Expr], Array[Expr]) // lvalues = rvalues
@@ -85,7 +88,7 @@ pub(all) enum Stmt {
   LocalFunctionDef(String, Array[String], Bool, Stmt)
   Goto(String) // goto label_name
   Label(String) // ::label_name::
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Parser state
