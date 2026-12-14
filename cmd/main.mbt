@@ -46,7 +46,8 @@ fn main {
   // Parse command line arguments
   let value = @clap.SimpleValue::new(parser.prog)
   try {
-    parser.parse(value, @sys.get_cli_args()) |> ignore
+    let args = if @env.args() is [_, .. rest] { rest.to_owned() } else { [] }
+    parser.parse(value, args) |> ignore
     handle_command(value)
   } catch {
     err => println("Error: \{err}")

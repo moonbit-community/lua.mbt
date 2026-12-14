@@ -4,15 +4,16 @@
 
 ///|
 /// VM execution errors
+#derive(Eq, Debug, ToJson)
 pub(all) suberror VMError {
-  InvalidOpcode(op~ : Int)
+  InvalidOpcode(op~ : Int32)
   DivisionByZero
   InvalidOperation(message~ : String)
   RuntimeError(message~ : String)
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
-pub impl Show for VMError with output(self, logger) {
+pub impl Show for VMError with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
 
@@ -40,7 +41,7 @@ pub fn execute_instruction(
   state : @state.LuaState,
   instr : @opcodes.Instruction,
   constants : Array[@value.TValue],
-  base : Int,
+  base : Int32,
 ) -> ExecutionResult raise VMError {
   ...
 }

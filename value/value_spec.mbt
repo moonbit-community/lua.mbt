@@ -4,6 +4,7 @@
 
 ///|
 /// Lua basic types
+#derive(Eq, Debug, ToJson)
 pub(all) enum LuaType {
   Nil
   Boolean
@@ -14,23 +15,24 @@ pub(all) enum LuaType {
   Function
   Userdata
   Thread
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
-pub impl Show for LuaType with output(self, logger) {
+pub impl Show for LuaType with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
 
 ///|
 /// Error types for value operations
+#derive(Eq, Debug, ToJson)
 pub(all) suberror ValueError {
   TypeMismatch(expected~ : LuaType, actual~ : LuaType)
   InvalidConversion(from~ : LuaType, to~ : LuaType)
   NilValue
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
-pub impl Show for ValueError with output(self, logger) {
+pub impl Show for ValueError with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
 

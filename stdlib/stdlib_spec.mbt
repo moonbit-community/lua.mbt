@@ -4,13 +4,14 @@
 
 ///|
 /// Standard library errors
+#derive(Eq, Debug, ToJson)
 pub(all) suberror StdlibError {
-  InvalidArgument(func~ : String, arg~ : Int, message~ : String)
+  InvalidArgument(func~ : String, arg~ : Int32, message~ : String)
   TypeMismatch(func~ : String, expected~ : String, actual~ : String)
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
-pub impl Show for StdlibError with output(self, logger) {
+pub impl Show for StdlibError with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
 
@@ -92,7 +93,7 @@ pub fn math_sqrt(x : @value.TValue) -> @value.TValue raise StdlibError {
 ///|
 /// string.len(s) - String length
 #declaration_only
-pub fn string_len(s : @value.TValue) -> Int raise StdlibError {
+pub fn string_len(s : @value.TValue) -> Int32 raise StdlibError {
   ...
 }
 
@@ -101,8 +102,8 @@ pub fn string_len(s : @value.TValue) -> Int raise StdlibError {
 #declaration_only
 pub fn string_sub(
   s : @value.TValue,
-  i : Int,
-  j? : Int,
+  i : Int32,
+  j? : Int32,
 ) -> String raise StdlibError {
   ...
 }

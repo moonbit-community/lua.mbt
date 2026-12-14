@@ -5,6 +5,7 @@ import {
   "lua/opcodes",
   "lua/proto",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "moonbitlang/core/ref",
 }
 
@@ -13,30 +14,33 @@ pub fn upvalue_close(@ref.Ref[UpvalueCell], TValue) -> Unit
 
 pub fn upvalue_closed(TValue) -> @ref.Ref[UpvalueCell]
 
-pub fn upvalue_open(Int) -> @ref.Ref[UpvalueCell]
+pub fn upvalue_open(Int32) -> @ref.Ref[UpvalueCell]
 
 // Errors
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) suberror ValueError {
   TypeMismatch(expected~ : LuaType, actual~ : LuaType)
   InvalidConversion(from~ : LuaType, to~ : LuaType)
   NilValue
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub impl Show for ValueError
 
 // Types and methods
+#derive(@debug.Debug)
 pub struct FunctionValue {
   code : Array[@opcodes.Instruction]
   constants : Array[TValue]
   protos : Array[@proto.Proto[TValue]]
   upvalues : Array[@ref.Ref[UpvalueCell]]
-  param_count : Int
+  param_count : Int32
   is_vararg : Bool
-} derive(@debug.Debug)
+}
 pub fn FunctionValue::new(Array[@opcodes.Instruction], Array[TValue]) -> Self
-pub fn FunctionValue::new_full(Array[@opcodes.Instruction], Array[TValue], Int, Bool) -> Self
-pub fn FunctionValue::new_with_params(Array[@opcodes.Instruction], Array[TValue], Int) -> Self
-pub fn FunctionValue::new_with_protos(Array[@opcodes.Instruction], Array[TValue], Array[@proto.Proto[TValue]], Array[@ref.Ref[UpvalueCell]], Int, Bool) -> Self
+pub fn FunctionValue::new_full(Array[@opcodes.Instruction], Array[TValue], Int32, Bool) -> Self
+pub fn FunctionValue::new_with_params(Array[@opcodes.Instruction], Array[TValue], Int32) -> Self
+pub fn FunctionValue::new_with_protos(Array[@opcodes.Instruction], Array[TValue], Array[@proto.Proto[TValue]], Array[@ref.Ref[UpvalueCell]], Int32, Bool) -> Self
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum LuaType {
   Nil
   Boolean
@@ -47,14 +51,16 @@ pub(all) enum LuaType {
   Function
   Userdata
   Thread
-} derive(Eq, ToJson, @debug.Debug)
+}
 pub impl Show for LuaType
 
+#derive(@debug.Debug)
 pub struct NativeFunctionValue {
   name : String
-} derive(@debug.Debug)
+}
 pub fn NativeFunctionValue::new(String) -> Self
 
+#derive(@debug.Debug)
 pub enum TValue {
   Nil
   Boolean(Bool)
@@ -64,7 +70,7 @@ pub enum TValue {
   Function(FunctionValue)
   NativeFunction(NativeFunctionValue)
   Table(Table)
-} derive(@debug.Debug)
+}
 pub fn TValue::boolean(Bool) -> Self
 pub fn TValue::equal(Self, Self) -> Bool
 pub fn TValue::function(FunctionValue) -> Self
@@ -88,34 +94,36 @@ pub fn TValue::to_number(Self) -> Double raise ValueError
 pub fn TValue::to_string(Self) -> String
 pub fn TValue::type_of(Self) -> LuaType
 
+#derive(@debug.Debug)
 pub struct Table {
-  id : Int
+  id : Int32
   array : Array[TValue]
   hash : Map[String, TValue]
   mut metatable : TValue
-} derive(@debug.Debug)
+}
 pub fn Table::get(Self, TValue) -> TValue
-pub fn Table::get_int(Self, Int) -> TValue
+pub fn Table::get_int(Self, Int32) -> TValue
 pub fn Table::get_metatable(Self) -> TValue
 pub fn Table::get_string(Self, String) -> TValue
-pub fn Table::length(Self) -> Int
+pub fn Table::length(Self) -> Int32
 pub fn Table::new() -> Self
 pub fn Table::set(Self, TValue, TValue) -> Unit
-pub fn Table::set_int(Self, Int, TValue) -> Unit
+pub fn Table::set_int(Self, Int32, TValue) -> Unit
 pub fn Table::set_metatable(Self, TValue) -> Unit
 pub fn Table::set_string(Self, String, TValue) -> Unit
 
+#derive(@debug.Debug)
 pub struct UpvalueCell {
   mut kind : UpvalueKind
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub enum UpvalueKind {
-  Open(Int)
+  Open(Int32)
   Closed(@ref.Ref[TValue])
-} derive(@debug.Debug)
+}
 
 // Type aliases
 pub type Upvalue = @ref.Ref[UpvalueCell]
 
 // Traits
-

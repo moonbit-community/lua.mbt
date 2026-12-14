@@ -4,16 +4,18 @@
 ///|
 /// Upvalue - represents a captured variable in a closure
 /// Uses a mutable cell so it can be converted from Open to Closed
+#derive(Debug)
 pub struct UpvalueCell {
   mut kind : UpvalueKind
-} derive(Debug)
+}
 
 ///|
 /// The actual upvalue storage - either open (stack reference) or closed (heap copy)
+#derive(Debug)
 pub enum UpvalueKind {
-  Open(Int) // Stack index
+  Open(Int32) // Stack index
   Closed(Ref[TValue]) // Captured value
-} derive(Debug)
+}
 
 ///|
 /// Upvalue is a reference to a mutable cell
@@ -21,33 +23,34 @@ pub type Upvalue = Ref[UpvalueCell]
 
 ///|
 /// Create an open upvalue referencing a stack position
-pub fn upvalue_open(stack_index : Int) -> Upvalue {
-  { val: UpvalueCell::{ kind: UpvalueKind::Open(stack_index) } }
+pub fn upvalue_open(stack_index : Int32) -> Upvalue {
+  { val: UpvalueCell::{ kind: UpvalueKind::Open(stack_index), }, }
 }
 
 ///|
 /// Create a closed upvalue with a captured value
 pub fn upvalue_closed(value : TValue) -> Upvalue {
-  { val: UpvalueCell::{ kind: UpvalueKind::Closed({ val: value }) } }
+  { val: UpvalueCell::{ kind: UpvalueKind::Closed({ val: value, }), }, }
 }
 
 ///|
 /// Close an upvalue (convert from Open to Closed)
 pub fn upvalue_close(upvalue : Upvalue, value : TValue) -> Unit {
-  upvalue.val.kind = UpvalueKind::Closed({ val: value })
+  upvalue.val.kind = UpvalueKind::Closed({ val: value, })
 }
 
 ///|
 /// Function reference - holds bytecode and constants
 /// To avoid circular dependency, we duplicate Proto structure here
+#derive(Debug)
 pub struct FunctionValue {
   code : Array[@opcodes.Instruction]
   constants : Array[TValue]
   protos : Array[@proto.Proto[TValue]] // Nested function prototypes
   upvalues : Array[Upvalue] // Changed from Array[TValue] to Array[Upvalue]
-  param_count : Int // Number of parameters this function expects
+  param_count : Int32 // Number of parameters this function expects
   is_vararg : Bool // Whether this function accepts varargs
-} derive(Debug)
+}
 
 ///|
 /// Create a new function value
@@ -70,7 +73,7 @@ pub fn FunctionValue::new(
 pub fn FunctionValue::new_with_params(
   code : Array[@opcodes.Instruction],
   constants : Array[TValue],
-  param_count : Int,
+  param_count : Int32,
 ) -> FunctionValue {
   FunctionValue::{
     code,
@@ -87,7 +90,7 @@ pub fn FunctionValue::new_with_params(
 pub fn FunctionValue::new_full(
   code : Array[@opcodes.Instruction],
   constants : Array[TValue],
-  param_count : Int,
+  param_count : Int32,
   is_vararg : Bool,
 ) -> FunctionValue {
   FunctionValue::{
@@ -107,18 +110,19 @@ pub fn FunctionValue::new_with_protos(
   constants : Array[TValue],
   protos : Array[@proto.Proto[TValue]],
   upvalues : Array[Upvalue],
-  param_count : Int,
+  param_count : Int32,
   is_vararg : Bool,
 ) -> FunctionValue {
-  FunctionValue::{ code, constants, protos, upvalues, param_count, is_vararg }
+  FunctionValue::{ code, constants, protos, upvalues, param_count, is_vararg, }
 }
 
 ///|
 /// Native function wrapper - identifies a native MoonBit function by name
 /// The actual implementation is looked up in the VM
+#derive(Debug)
 pub struct NativeFunctionValue {
   name : String // Function name for lookup (e.g., "print", "type", etc.)
-} derive(Debug)
+}
 
 ///|
 /// Create a new native function value
@@ -130,20 +134,21 @@ pub fn NativeFunctionValue::new(name : String) -> NativeFunctionValue {
 /// Table - Lua's associative array (array + hash)
 /// Uses array for integer keys 1..n and hash for other keys
 /// Each table has a unique ID for reference equality
+#derive(Debug)
 pub struct Table {
-  id : Int // Unique ID for reference equality
+  id : Int32 // Unique ID for reference equality
   array : Array[TValue] // Array part for integer keys
   hash : Map[String, TValue] // Hash part for string keys
   mut metatable : TValue // Metatable for this table (Nil or another Table)
-} derive(Debug)
+}
 
 // Generate unique table IDs using a counter
 
 ///|
-let table_id_counter : Ref[Int] = { val: 0 }
+let table_id_counter : Ref[Int32] = { val: 0, }
 
 ///|
-fn next_table_id() -> Int {
+fn next_table_id() -> Int32 {
   let id = table_id_counter.val
   table_id_counter.val = id + 1
   id
@@ -152,12 +157,12 @@ fn next_table_id() -> Int {
 ///|
 /// Create a new empty table with a unique ID
 pub fn Table::new() -> Table {
-  Table::{ id: next_table_id(), array: [], hash: {}, metatable: TValue::Nil }
+  Table::{ id: next_table_id(), array: [], hash: {}, metatable: TValue::Nil, }
 }
 
 ///|
 /// Get value from table by integer index (1-based)
-pub fn Table::get_int(self : Table, index : Int) -> TValue {
+pub fn Table::get_int(self : Table, index : Int32) -> TValue {
   if index >= 1 && index <= self.array.length() {
     self.array[index - 1]
   } else {
@@ -167,7 +172,7 @@ pub fn Table::get_int(self : Table, index : Int) -> TValue {
 
 ///|
 /// Set value in table by integer index (1-based)
-pub fn Table::set_int(self : Table, index : Int, value : TValue) -> Unit {
+pub fn Table::set_int(self : Table, index : Int32, value : TValue) -> Unit {
   if index >= 1 {
     // Extend array if needed
     while self.array.length() < index {
@@ -273,7 +278,7 @@ pub fn Table::set(self : Table, key : TValue, value : TValue) -> Unit {
 /// Get table length (array part only)
 /// In Lua, #t returns the "border" of the array: the last index i where
 /// t[i] != nil and t[i+1] == nil (or 0 if all elements are nil)
-pub fn Table::length(self : Table) -> Int {
+pub fn Table::length(self : Table) -> Int32 {
   // Search backwards from the end to find the last non-nil element
   let mut i = self.array.length()
   while i > 0 {
@@ -301,6 +306,7 @@ pub fn Table::set_metatable(self : Table, mt : TValue) -> Unit {
 ///|
 /// Tagged Value - internal representation
 /// This enum holds the actual Lua values with their types
+#derive(Debug)
 pub enum TValue {
   Nil
   Boolean(Bool)
@@ -310,7 +316,7 @@ pub enum TValue {
   Function(FunctionValue)
   NativeFunction(NativeFunctionValue) // Native MoonBit functions
   Table(Table) // Table support added
-} derive(Debug)
+}
 
 ///|
 /// Create a nil value
