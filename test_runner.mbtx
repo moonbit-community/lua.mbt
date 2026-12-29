@@ -1,0 +1,151 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+async fn write_stdout(text : String) -> Unit {
+  @stdio.stdout.text.write_string(text)
+}
+
+///|
+async fn write_line(text : String) -> Unit {
+  @stdio.stdout.text.write_string(text + "\n")
+}
+
+///|
+fn pad_right(text : String, width : Int32) -> String {
+  if text.length() >= width {
+    return text
+  }
+  let buf = StringBuilder(capacity=width)
+  buf.write_string(text)
+  for _ in 0..<(width - text.length()) {
+    buf.write_char(' ')
+  }
+  buf.to_string()
+}
+
+///|
+fn first_line(text : String) -> String {
+  for line in text.split("\n") {
+    return line.to_owned()
+  }
+  ""
+}
+
+///|
+fn first_matching_line(text : String, patterns : Array[String]) -> String {
+  for line in text.split("\n") {
+    let s = line.to_owned()
+    if patterns.iter().any(pat => s.contains(pat)) {
+      return s
+    }
+  }
+  ""
+}
+
+///|
+async fn list_lua_files(dir : String) -> Array[String] {
+  let entries = @fs.readdir(dir)
+  let files : Array[String] = []
+  for name in entries {
+    if name.has_suffix(".lua") {
+      files.push(name)
+    }
+  }
+  files.sort_by((a, b) => a.lexical_compare(b))
+  files
+}
+
+///|
+fn main {
+  let args = @env.args()
+  let test_dir = if args.length() > 1 { args[1] } else { "refs/lua/testes" }
+
+  write_line("Checking project...")
+  let check_result = @process.run(
+    "moon",
+    ["check"],
+    stdout=Discard,
+    stderr=Discard,
+    accepted_exit_code=_ => true,
+  )
+  if check_result.exit_code != 0 {
+    write_line("Type check failed!")
+    @env.exit(1)
+  }
+
+  write_line("Testing Official Lua 5.4 Test Suite")
+  write_line("====================================")
+  write_line("")
+
+  if !@fs.exists(test_dir) {
+    write_line("Test directory not found: \{test_dir}")
+    @env.exit(1)
+  }
+
+  let mut pass = 0
+  let mut fail_count = 0
+  let mut syntax_error = 0
+  let mut runtime_error = 0
+
+  for name in list_lua_files(test_dir) {
+    let test_file = test_dir + "/" + name
+    write_stdout(pad_right(name, 30))
+
+    let run_res = @async.with_timeout_opt(4000, async fn() {
+      @process.run(
+        "moon",
+        ["run", "cmd", "--", test_file],
+        stdout=Collect,
+        stderr=DuplicateStdout,
+        cancel_handler=@process.hard_cancel(),
+        accepted_exit_code=_ => true,
+      )
+    }) catch {
+      _ => None
+    }
+
+    let (status, output) = match run_res {
+      Some(res) => (res.exit_code, @utf8.decode_lossy(res.stdout_binary()))
+      None => (124, "Timed out after 4s")
+    }
+
+    let runtime_patterns = ["RuntimeError", "Error executing", "Error reading"]
+    if output.contains("SyntaxError") {
+      write_line(" [SYNTAX ERROR]")
+      syntax_error += 1
+      let err_line = first_matching_line(output, ["SyntaxError"])
+      write_line("  Error: \{err_line}")
+    } else if runtime_patterns.iter().any(pat => output.contains(pat)) {
+      write_line(" [RUNTIME ERROR]")
+      runtime_error += 1
+      let err_line = first_matching_line(output, runtime_patterns)
+      write_line("  Error: \{err_line}")
+    } else if status != 0 {
+      write_line(" [FAIL]")
+      fail_count += 1
+      write_line("  Error: \{first_line(output)}")
+    } else {
+      write_line(" [PASS]")
+      pass += 1
+    }
+  }
+
+  let total = pass + syntax_error + runtime_error + fail_count
+  write_line("")
+  write_line("====================================")
+  write_line("Summary:")
+  write_line("  Passed:         \{pass}")
+  write_line("  Syntax Errors:  \{syntax_error}")
+  write_line("  Runtime Errors: \{runtime_error}")
+  write_line("  Other Failures: \{fail_count}")
+  write_line("  Total:          \{total}")
+}

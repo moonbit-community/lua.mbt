@@ -109,7 +109,7 @@ This directory contains comprehensive tests for the MoonBit Lua 5.4 implementati
 
 ### Run All Tests
 ```bash
-./run_tests.sh
+moon run --target native run_tests.mbtx
 ```
 
 ### Run Specific Test Category
@@ -204,7 +204,7 @@ When adding new tests:
 2. Use descriptive names: `test_<feature>.lua`
 3. Add comments explaining what's being tested
 4. Test edge cases and error conditions
-5. Run `./run_tests.sh` to verify all tests still pass
+5. Run `moon run --target native run_tests.mbtx` to verify all tests still pass
 
 ## Test Philosophy
 

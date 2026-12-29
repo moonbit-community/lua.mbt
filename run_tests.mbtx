@@ -1,0 +1,110 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+let red = "\u{1b}[0;31m"
+
+///|
+let green = "\u{1b}[0;32m"
+
+///|
+let nc = "\u{1b}[0m"
+
+///|
+async fn list_lua_files(dir : String) -> Array[String] {
+  if !@fs.exists(dir) {
+    return []
+  }
+  let entries = @fs.readdir(dir)
+  let files : Array[String] = []
+  for name in entries {
+    if name.has_suffix(".lua") {
+      files.push(name)
+    }
+  }
+  files.sort_by((a, b) => a.lexical_compare(b))
+  files
+}
+
+///|
+async fn run_test_file(path : String) -> Bool {
+  let result = @async.with_timeout_opt(3000, async fn() {
+    @process.run(
+      "moon",
+      ["run", "cmd", "--", path],
+      stdout=Discard,
+      stderr=Discard,
+      cancel_handler=@process.hard_cancel(),
+      accepted_exit_code=_ => true,
+    )
+  }) catch {
+    _ => None
+  }
+  match result {
+    Some(res) => res.exit_code == 0
+    None => false
+  }
+}
+
+///|
+async fn run_suite(title : String, dir : String) -> (Int32, Int32, Int32) {
+  println(title)
+  println("-----------------------------------")
+  let mut total = 0
+  let mut passed = 0
+  let mut failed = 0
+  for name in list_lua_files(dir) {
+    let test_file = dir + "/" + name
+    total += 1
+    if run_test_file(test_file) {
+      println("\{green}✓\{nc} \{name}")
+      passed += 1
+    } else {
+      println("\{red}✗\{nc} \{name}")
+      failed += 1
+    }
+  }
+  (total, passed, failed)
+}
+
+///|
+fn main {
+  println("=====================================")
+  println("MoonBit Lua Test Suite Runner")
+  println("=====================================")
+  println("")
+
+  let (int_total, int_passed, int_failed) = run_suite(
+    "Integration Tests:", "tests/integration",
+  )
+  println("")
+  let (suite_total, suite_passed, suite_failed) = run_suite(
+    "Test Suite Tests:", "tests/suite",
+  )
+
+  let total = int_total + suite_total
+  let passed = int_passed + suite_passed
+  let failed = int_failed + suite_failed
+
+  println("")
+  println("=====================================")
+  println("Test Results:")
+  println("Total:  \{total}")
+  println("\{green}Passed: \{passed}\{nc}")
+  if failed > 0 {
+    println("\{red}Failed: \{failed}\{nc}")
+  } else {
+    println("Failed: \{failed}")
+  }
+  println("=====================================")
+
+  if failed > 0 {
+    @env.exit(1)
+  }
+}

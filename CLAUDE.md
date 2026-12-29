@@ -24,7 +24,7 @@ moon test value/
 moon test vm/
 
 # Run integration test suite
-./run_tests.sh
+moon run --target native run_tests.mbtx
 ```
 
 ### Running Lua Code
@@ -185,7 +185,7 @@ for f in tests/integration/*.lua; do
 done
 
 # Full test suite with pretty output
-./run_tests.sh
+moon run --target native run_tests.mbtx
 ```
 
 ## Common Development Tasks
